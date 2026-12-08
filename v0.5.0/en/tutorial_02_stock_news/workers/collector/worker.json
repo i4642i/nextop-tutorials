@@ -1,0 +1,63 @@
+{
+  "id": "collector",
+  "name": "Quinn",
+  "title": "News collector",
+  "model": "gpt-5.4-mini",
+  "tools": [
+    "news_search"
+  ],
+  "outputs": [
+    {
+      "name": "coverage",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "Write one entry for every company of the brief, in the same order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "company": {
+                  "type": "string",
+                  "description": "Write the company's name exactly as the brief has it."
+                },
+                "articles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "auto": "fill",
+                  "description": "Filled by the program (fill.py): the addresses of the stored articles tagged with the company's name."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "thin",
+                    "none"
+                  ],
+                  "auto": "fill",
+                  "description": "Filled by the program (fill.py): ok for two or more stored articles, thin for one, none for none."
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Write one sentence on what the company's news is about (the articles you uploaded and its stored cards in your input), or why it has none."
+                }
+              },
+              "required": [
+                "company",
+                "articles",
+                "status",
+                "note"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "_note": "The consult checklists: what the reception collects for each purpose of a chat. The navigator (workers/reception/navigator.py) compares the recorded consult rows with this file and names the step and the notice; nothing here is in code. A purpose is recorded as a row with item purpose_<id> (words: what the customer asked, state: open or done). Each item has an id (the consult row's item), a label (the words of the notice), required, and optionally choices (the words must be one of these ids; many: several, comma separated; the notice shows each id in parentheses after its name, as it shows every item's id after its label: a designer's name or a service's label from salon.json, else texts choice_<id>, so the reception maps the customer's words to the id and the program only checks the id) or menu (the style: menu names of salon.json for the services recorded in the item named there, one per service, comma separated, recorded in the consult field named by field; recommend of salon.json when the customer wants a suggestion) or format (phone: a Japanese phone number, read by nextop's phone field type; datetime: YYYY-MM-DD HH:MM; name: the name only, without a sentence ending such as です). An item with when applies only when another item has that value. service_items: the per-service questions of salon.json (services.<id>.checklist) join the booking checklist for the services recorded in the item named there. need: why a required item is needed and what cannot go on without it; the step notice names it for the items still missing, so the reception can tell a customer who declines or postpones one. An agreement item (agree, change_agree, cancel_agree) is the customer's yes to the exact details the reception stated in its previous reply; the customer's request or a time they picked is not yet one. Its label and the notices that ask for it (agree_open, cancel_agree_open, slot_taken, slot_none_free, details_fresh, cancel_fresh) say so, and the model judges it. details: the items an agreement is a yes to. It counts only when recorded after them, and the step with the booking or change tool (booking_agreed, manage_agreed) opens only when none of them was recorded or changed in the current customer message (the customer must have seen them first): the navigator and the tools compare each row's updated time with the start of the message.",
+  "purposes": {
+    "info": {
+      "label": "サロンのご案内",
+      "step": "consult",
+      "goal": "サロン案内（shop_info）で調べて答えます",
+      "items": []
+    },
+    "booking": {
+      "label": "ご予約",
+      "step": "booking",
+      "goal": "予約に必要なことをすべて伺い、空いている時間一つにお客様の了承をいただいて予約します",
+      "items": [
+        {
+          "id": "name",
+          "label": "お名前",
+          "required": true,
+          "format": "name",
+          "need": "ご予約をお客様のお名前でお取りし、ご来店時に確認するために必要です。ないと相談が時間選びに進めません。"
+        },
+        {
+          "id": "phone",
+          "label": "携帯電話番号",
+          "required": true,
+          "format": "phone",
+          "need": "確定のショートメッセージをお送りし、ご本人確認をするために必要です。ないと相談が時間選びに進めません（お電話でもご予約いただけます）。"
+        },
+        {
+          "id": "service",
+          "label": "メニュー",
+          "required": true,
+          "choices": [
+            "cut",
+            "perm",
+            "color",
+            "treatment"
+          ],
+          "many": true,
+          "need": "メニューごとに所要時間と料金が違うため、空き時間を探すのに必要です。ないと相談が時間選びに進めません。"
+        },
+        {
+          "id": "style",
+          "label": "スタイル",
+          "required": true,
+          "menu": "service",
+          "field": "style",
+          "need": "同じメニューでもスタイルによって料金と所要時間が違うため、空き時間を探すのに必要です。ないと相談が時間選びに進めません。"
+        },
+        {
+          "id": "wish_time",
+          "label": "希望の日時",
+          "required": true,
+          "format": "datetime",
+          "need": "その時間が空いているか確かめるために必要です。ないと相談が予約に進めません。"
+        },
+        {
+          "id": "designer",
+          "label": "スタイリスト",
+          "required": false,
+          "choices": [
+            "takahashi",
+            "nakamura",
+            "kobayashi",
+            "any"
+          ]
+        },
+        {
+          "id": "agree",
+          "label": "直前の返事でお伝えした時間（日付と曜日、時間、スタイリスト）へのお客様の了承",
+          "required": true,
+          "agreement": true,
+          "details": [
+            "service",
+            "style",
+            "wish_time",
+            "designer"
+          ]
+        }
+      ],
+      "service_items": "service"
+    },
+    "my_booking": {
+      "label": "予約の確認",
+      "step": "manage",
+      "goal": "ご本人確認のあと、ステップ案内にあるこのお客様の予約をそのままお伝えします",
+      "items": [
+        {
+          "id": "name",
+          "label": "お名前",
+          "required": true,
+          "format": "name",
+          "need": "予約の記録と照らしてご本人か確かめるために必要です。ないと予約の内容をお伝えできません（お電話でも確認できます）。"
+        },
+        {
+          "id": "phone",
+          "label": "携帯電話番号",
+          "required": true,
+          "format": "phone",
+          "need": "予約の記録と照らしてご本人か確かめるために必要です。ないと予約の内容をお伝えできません（お電話でも確認できます）。"
+        },
+        {
+          "id": "identity",
+          "label": "ご本人確認（記録したお名前と携帯電話番号が予約の記録と合うかをプログラムが照らします）",
+          "required": true,
+          "computed": true
+        }
+      ]
+    },
+    "change": {
+      "label": "予約の変更やキャンセル",
+      "step": "manage",
+      "goal": "ご本人確認のあと、どの予約を変更するかキャンセルするかを決め、お客様の確認をいただいて予約変更ツール（change_booking）で処理します",
+      "items": [
+        {
+          "id": "name",
+          "label": "お名前",
+          "required": true,
+          "format": "name",
+          "need": "予約の記録と照らしてご本人か確かめるために必要です。ないと予約の変更やキャンセルができません（お電話でもできます）。"
+        },
+        {
+          "id": "phone",
+          "label": "携帯電話番号",
+          "required": true,
+          "format": "phone",
+          "need": "予約の記録と照らしてご本人か確かめるために必要です。ないと予約の変更やキャンセルができません（お電話でもできます）。"
+        },
+        {
+          "id": "identity",
+          "label": "ご本人確認（記録したお名前と携帯電話番号が予約の記録と合うかをプログラムが照らします）",
+          "required": true,
+          "computed": true
+        },
+        {
+          "id": "change_booking",
+          "label": "変更する予約（ステップ案内にあるこのお客様の予約の booking の値）",
+          "required": true,
+          "format": "booking",
+          "need": "どの予約を変更・キャンセルするか決めるために必要です。ないと先に進めません。"
+        },
+        {
+          "id": "change_action",
+          "label": "変更かキャンセルか",
+          "required": true,
+          "choices": [
+            "change",
+            "cancel"
+          ],
+          "need": "変更かキャンセルかで次にすることが変わります。ないと先に進めません。"
+        },
+        {
+          "id": "change_time",
+          "label": "変更後の日時",
+          "required": true,
+          "format": "datetime",
+          "when": {
+            "change_action": "change"
+          },
+          "need": "変更後の時間が空いているか確かめるために必要です。ないと予約を変更できません。"
+        },
+        {
+          "id": "change_designer",
+          "label": "変更後のスタイリスト",
+          "required": false,
+          "choices": [
+            "takahashi",
+            "nakamura",
+            "kobayashi"
+          ],
+          "when": {
+            "change_action": "change"
+          }
+        },
+        {
+          "id": "change_agree",
+          "label": "直前の返事でお伝えした変更後の時間（日付と曜日、時間、スタイリスト）へのお客様の了承",
+          "required": true,
+          "agreement": true,
+          "when": {
+            "change_action": "change"
+          },
+          "details": [
+            "change_booking",
+            "change_action",
+            "change_time",
+            "change_designer"
+          ]
+        },
+        {
+          "id": "cancel_reason",
+          "label": "キャンセルの理由",
+          "required": false,
+          "when": {
+            "change_action": "cancel"
+          }
+        },
+        {
+          "id": "cancel_agree",
+          "label": "直前の返事でお伝えした予約のキャンセルへのお客様の了承",
+          "required": true,
+          "agreement": true,
+          "when": {
+            "change_action": "cancel"
+          },
+          "details": [
+            "change_booking",
+            "change_action"
+          ]
+        }
+      ]
+    },
+    "other": {
+      "label": "そのほかのご用件",
+      "step": "consult",
+      "goal": "どんなご用件かを記録し、このチャットからはサロンにお伝えできないため、サロンにお電話くださいと伝えます",
+      "items": [
+        {
+          "id": "other_what",
+          "label": "ご用件の内容",
+          "required": true,
+          "need": "どんなご用件かを記録する欄です。ないと先に進めません。"
+        },
+        {
+          "id": "phone",
+          "label": "携帯電話番号",
+          "required": false,
+          "format": "phone"
+        }
+      ]
+    }
+  },
+  "texts": {
+    "_note": "The sentences of the step notice and of the checks (the navigator and the tools put them together; no sentence is written in code). {x} is filled by the program.",
+    "today": "今日: {day}",
+    "purposes": "お客様のご用件: {list}",
+    "purpose_entry": "{label}（purpose_{id}、{state}: 「{words}」）",
+    "state_open": "対応中",
+    "state_done": "完了",
+    "no_purpose": "まだご用件が記録されていません。あいさつをして、ご用件を伺います。お客様がご用件を話したら、そのご用件を purpose_<id> の行として記録します（サロンのご案内 info、ご予約 booking、予約の確認 my_booking、予約の変更やキャンセル change、そのほかのご用件 other）。",
+    "all_done": "対応中のご用件はありません。ほかにお手伝いできることがあるか伺い、なければあいさつで締めくくります。お客様が新しいご用件を話したら、まずそのご用件を purpose_<id> の行として記録します（サロンのご案内 info、ご予約 booking、予約の確認 my_booking、予約の変更やキャンセル change、そのほかのご用件 other）。",
+    "just_done": "この質問で、プログラムが{label}（purpose_{id}）をたった今処理しました。このお客様の今の予約: {lines}。処理した結果をそのままお客様に伝えます。",
+    "done_before": "このお客様の予約（このチャットで先に作った、または確認したもの）: {lines}。お客様が予約について聞いたら、ここにあるとおりにだけ伝えます。",
+    "collect": "{label}: お客様と話しながら、{label}に必要なことを伺います。残り: {items}。お客様がこのチャットですでに話したことは先に記録し、「言っていない」のような代わりの値は書きません。次に伺うこと: {next}",
+    "collect_done": "{label}: 必要なことはすべて記録されました。",
+    "optional": "お客様が望むときだけ: {items}",
+    "recorded": "記録済み: {items}",
+    "redo": "形が正しくないもの: {items}。お客様の言葉にすでに答えがあれば、その形で自分で記録し直し（曜日や明日は今日から、名前はその id で）、ないときだけ伺います",
+    "item": "{label}（{id}）",
+    "item_choices": "{label}（{id}: {choices} のどれか{many}。記録するのは括弧の中の id で、括弧の前はお客様の呼び方です）",
+    "item_many": "、複数ならカンマ区切り",
+    "item_phone": "{label}（{id}: 090-1234-5678 の形で記録）",
+    "item_name": "{label}（{id}: お名前の部分だけを記録）",
+    "item_datetime": "{label}（{id}: YYYY-MM-DD HH:MM の形で記録）",
+    "item_style": "{label}（{id}: {field} の欄にメニュー名をメニューごとに一つずつ、複数ならカンマ区切り。{menus}。お客様がよくわからない、おすすめしてほしいと言ったら {recommend}）",
+    "item_style_later": "{label}（{id}: メニューが決まってから、そのメニューの中から）",
+    "menu_of": "{service}のメニュー: {names}",
+    "item_value": "{label}={words}",
+    "info_open": "サロンのご案内「{words}」: サロン案内（shop_info）で見つけた内容で答え、答えたあと purpose_info の state を done と記録します。",
+    "other_open": "そのほかのご用件「{words}」: ご用件の内容（other_what）を記録し、このチャットからはサロンにお伝えできないため、その件はサロンにお電話くださいと伝えたあと purpose_other の state を done と記録します。",
+    "next_purposes": "続けて対応するご用件: {list}",
+    "slot_free": "{when} {designer}: 空いています。",
+    "slot_taken": "{when} {designer}: {why}。空き時間ツール（find_times）でその前後の空き時間を探し、スタイリストの名前と一緒に一つ提案します。お客様が時間を選んだら {time_id} と {who_id} に記録し直します。選んだだけではまだ了承ではありません。日付と曜日、時間、スタイリストをお客様にお伝えしてご都合を伺います。そのあとお客様がその内容に「はい」と言った言葉が了承です。",
+    "slot_no_designer": "{when}: スタイリストが記録されていません。お客様がこの会話でスタイリストを指名していれば、その人を {who_id} に記録します。そうでなければ、その時間に空いているスタイリスト（{free}）から一人に決めて {who_id} に記録し、提案します。",
+    "slot_none_free": "{when}: その時間に空いているスタイリストはいません。空き時間ツール（find_times）で近い空き時間を探して一つ提案します。お客様が時間を選んだら {time_id} と {who_id} に記録し直します。選んだだけではまだ了承ではありません。日付と曜日、時間、スタイリストをお客様にお伝えしてご都合を伺います。そのあとお客様がその内容に「はい」と言った言葉が了承です。",
+    "agree_open": "了承とは、直前の返事でお伝えしたとおりの内容、つまりこの日付と曜日、時間、スタイリストに、お客様が「はい」と言った言葉です。お客様のご要望や、お客様が言ったり選んだりした時間は、まだ了承ではありません。いま答えているお客様のメッセージが、直前の返事でお伝えしたその内容に「はい」と言っていれば、その言葉をいま {agree_id} に記録します。直前の返事でこの内容を伝えていなければ、いまお伝えしてご都合を伺い、{agree_id} にはまだ何も記録しません。",
+    "details_fresh": "次の内容が今回のメッセージで記録または変更されたため、お客様はまだ見ていません: {items}。今回のメッセージでは予約も変更もしません。日付と曜日、時間、スタイリストをお客様にお伝えし、ご都合を伺います。お客様が次のメッセージで了承したら、その言葉を {agree_id} に記録します。",
+    "book_now": "お客様が了承しました。予約ツール（book）で予約します。",
+    "change_now": "すべて記録され、ご本人確認も済みました。予約変更ツール（change_booking）で処理します。",
+    "verify_first": "ご本人確認がまだです。お客様のお名前と携帯電話番号を伺って記録すると（name、phone）、プログラムが予約の記録と照らします。ご本人確認の前は、予約があるかないかも言いません。",
+    "verify_failed": "ご本人確認ができませんでした: 記録したお名前と携帯電話番号に合う予約がありません。予約の内容は言わず、お名前と番号をもう一度確かめてほしいとお願いします。ほかのお客様の予約があるかどうかも言いません。",
+    "verified": "ご本人確認ができました。このお客様の予約: {lines}",
+    "my_booking_now": "上の予約をそのままお伝えし、伝えたあと purpose_my_booking の state を done と記録します。",
+    "why_choices": "{choices} のどれか{many}を、括弧の中の id で書く必要があります",
+    "choice_entry": "{name}（{id}）",
+    "choice_any": "指名なし",
+    "choice_change": "予約の変更",
+    "choice_cancel": "予約のキャンセル",
+    "why_many": "（複数ならカンマ区切り）",
+    "why_phone": "日本の電話番号（例: 090-1234-5678）ではありません",
+    "why_name": "お名前だけを書く必要があります（例:「山田花子です」と言われたら 山田花子）",
+    "why_datetime": "YYYY-MM-DD HH:MM の形（例: 2026-11-28 14:00）で書く必要があります",
+    "why_booking": "このお客様の予約の booking の値（ステップ案内の予約の行の先頭）ではありません",
+    "why_style_field": "メニュー名を {field} の欄に書く必要があります（words にはお客様の言葉）",
+    "why_style_service": "メニュー（{service}）がまだ記録されていないため、スタイルを照らせません。お客様が望むメニューを先に {service} に記録します",
+    "why_style_menu": "{names} は選んだメニューにありません。メニューにある名前で書きます: {menus}",
+    "why_style_twice": "{service}にスタイルが二つあります（{names}）。メニューごとに一つだけ書きます",
+    "why_style_missing": "{services}のスタイルがまだありません: {menus}",
+    "why_recommend": "お客様がスタイルのおすすめを望んでいます。どんな雰囲気にしたいか伺い、その言葉に合うものをメニューから二つか三つ選んでおすすめします。お客様が選んだら、その名前を {field} の欄に記録し直します。{menus}",
+    "why_missing": "まだ記録されていません",
+    "why_not_verified": "ご本人確認ができていません",
+    "why_agree_stale": "お客様が了承したあとで予約、メニュー、時間、スタイリストが変わったため、その了承はもう有効ではありません。お客様が変わった内容に了承したら、その新しい言葉を了承の欄に記録し直します（同じ言葉を書き直しても了承にはなりません）",
+    "why_agree_fresh": "この了承が指す内容の一部が今回のお客様のメッセージで記録または変更されたため、お客様はまだその内容を見ていません。内容をお伝えしてご都合を伺います。次のメッセージでのお客様の了承だけが了承になります",
+    "agree_stale": "{item}: {why}",
+    "why_agree_taken": "了承した時間が空いていません",
+    "why_not_working": "{name}は{weekday}曜日は出勤していません",
+    "why_past": "すでに過ぎた時間です",
+    "why_hours": "{name}の勤務時間（{open}〜{close}）の外です",
+    "why_taken": "{name}はその時間にほかの予約があります",
+    "why_no_designer": "スタイリストが決まっていません",
+    "why_none_free": "その時間に空いているスタイリストはいません",
+    "why_not_active": "この予約はすでに {status} の状態なので変更できません",
+    "cancel_agree_open": "キャンセルの了承とは、直前の返事でお伝えしたその予約のキャンセルに、お客様が「はい」と言った言葉です。キャンセルしたいというご要望は、まだ了承ではありません。いま答えているお客様のメッセージが、直前の返事でお伝えしたその予約のキャンセルに「はい」と言っていれば、その言葉をいま cancel_agree に記録します。直前の返事でこの予約（日付と曜日、時間、スタイリスト）を伝えていなければ、いまお伝えして本当にキャンセルするか一度確かめ、cancel_agree にはまだ何も記録しません: {line}",
+    "cancel_fresh": "次の内容が今回のメッセージで記録されたため、お客様はまだこの予約を確かめていません: {items}。今回のメッセージではキャンセルしません。キャンセルする予約（日付と曜日、時間、スタイリスト）をお伝えし、本当にキャンセルするか一度伺います。お客様が次のメッセージでそうだと言ったら、その言葉を cancel_agree に記録します: {line}",
+    "need": "お客様が残りのことを伝えたくない、あとで伝えると言ったら、なぜ必要か、それがないと先に進めないことを伝えます: {items}",
+    "need_item": "{label}（{id}）: {need}",
+    "reply_foreign": "回答にほかの言語の文字が混ざっています（{words}）。日本語だけで書き直します。",
+    "book_refused": "予約できませんでした。{problems}",
+    "book_note": "枠は確保しましたが、まだ確定していません。{designer}が確認し、承認したあとでお客様に確定のショートメッセージが届きます。相談の要約とチャット全体はメールで{designer}に届きます",
+    "change_no_identity": "変更できませんでした。ご本人確認にはお客様のお名前と携帯電話番号（name、phone）が必要です",
+    "change_identity_failed": "変更できませんでした。ご本人確認ができません: このお名前と携帯電話番号のご予約はありません",
+    "change_refused": "変更できませんでした。{problems}",
+    "change_cancelled_note": "予約はキャンセルされ、その枠は空きました。スタイリストにも伝えました",
+    "change_held_note": "新しい時間は確保しましたが、まだ確定していません。{designer}が確認し、承認したあとでお客様に確定のショートメッセージが届きます",
+    "times_today": "今日",
+    "times_tomorrow": "明日",
+    "times_none": "空きなし",
+    "times_not_mine": "探していません: booking は、ご本人確認が通ったお客様の予約を移すときだけ使います（ステップ案内にあるその予約の booking の値）。新しい予約では styles（選んだメニューの名前）を渡します",
+    "times_one_style": "メニューごとにスタイルを一つずつ渡します",
+    "times_what": "styles（新しい予約）か booking（予約を移す）を渡します",
+    "times_from": "from は YYYY-MM-DD の形にします",
+    "quote_what": "styles（選んだメニューの名前）か services（そのメニューを見る）を渡します",
+    "verify_first_record": "確認していません: 先にお客様のお名前（お名前だけ）と携帯電話番号を記録します（name、phone）",
+    "verify_no_match": "このお名前と携帯電話番号のご予約はありません"
+  }
+}

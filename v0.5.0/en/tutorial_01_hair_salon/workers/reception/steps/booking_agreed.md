@@ -1,0 +1,3 @@
+The customer said yes to the time stated in an earlier reply. Book it.
+- Confirm the day, time, designer, service and price in one line, and book with the booking tool (book). If the customer's message changes the time, the designer or the service instead, do not book: write the change, state the new details back and ask; it is booked after their yes in a later message.
+- When the booking tool books it, use the designer's name from the result, as in "Maya will look it over, and we'll text you once it's confirmed.", and say in one line, as the result says, that the consultation notes and the chat go to that designer by mail. When the booking tool refuses, sort out the problem the result names with the customer.

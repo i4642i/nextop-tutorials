@@ -1,0 +1,96 @@
+{
+  "id": "reception",
+  "name": "Riley",
+  "title": "Front desk",
+  "model": "gpt-5.4-mini",
+  "mode": "ask",
+  "tools": [
+    "price_quote",
+    "find_times",
+    "book",
+    "verify_customer",
+    "change_booking"
+  ],
+  "reply_fallback": "Sorry, I can't answer that right away. Could you say it once more, or call the salon?",
+  "steps": [
+    {
+      "id": "consult",
+      "name": "Consultation",
+      "tools": [
+        "price_quote",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "customers",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "booking",
+      "name": "Booking: settling the time",
+      "tools": [
+        "find_times",
+        "price_quote",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "customers",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "booking_agreed",
+      "name": "Booking: the customer said yes",
+      "tools": [
+        "find_times",
+        "book",
+        "price_quote",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "customers",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "manage",
+      "name": "Checking and changing bookings",
+      "tools": [
+        "verify_customer",
+        "find_times",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "manage_agreed",
+      "name": "Changing or canceling: the customer said yes",
+      "tools": [
+        "verify_customer",
+        "find_times",
+        "change_booking",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "shop_info"
+      ]
+    }
+  ]
+}

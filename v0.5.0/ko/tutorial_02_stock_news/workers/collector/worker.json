@@ -1,0 +1,63 @@
+{
+  "id": "collector",
+  "name": "한결",
+  "title": "뉴스 수집 담당",
+  "model": "gpt-5.4-mini",
+  "tools": [
+    "news_search"
+  ],
+  "outputs": [
+    {
+      "name": "coverage",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "계획(brief)의 모든 회사를 같은 순서로 하나씩 쓰세요.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "company": {
+                  "type": "string",
+                  "description": "계획에 있는 회사 이름을 그대로 쓰세요."
+                },
+                "articles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "auto": "fill",
+                  "description": "프로그램이 채웁니다(fill.py): 태그가 그 회사 이름인 저장된 기사의 주소입니다."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "thin",
+                    "none"
+                  ],
+                  "auto": "fill",
+                  "description": "프로그램이 채웁니다(fill.py): 저장된 기사가 2건 이상이면 ok, 1건이면 thin, 없으면 none입니다."
+                },
+                "note": {
+                  "type": "string",
+                  "description": "그 회사 뉴스(이번에 올린 기사와 입력에 있는 저장된 카드)가 무엇에 대한 것인지, 또는 왜 하나도 없는지 한 문장으로 쓰세요."
+                }
+              },
+              "required": [
+                "company",
+                "articles",
+                "status",
+                "note"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    }
+  ]
+}

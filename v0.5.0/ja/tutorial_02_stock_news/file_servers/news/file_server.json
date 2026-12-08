@@ -1,0 +1,30 @@
+{
+  "name": "news",
+  "description": "4社に関するニュース記事。1記事1ファイル（タイトル、日付、ページのURL、本文）で、会社名のタグ付き",
+  "lifetime": "project",
+  "expire_after": "7d",
+  "access": {
+    "collector": {
+      "read": "all",
+      "write": true,
+      "model": [
+        "upload"
+      ]
+    },
+    "analyst": {
+      "read": "all"
+    },
+    "mail_outlook": {
+      "read": "all"
+    }
+  },
+  "shares": [
+    {
+      "from": "collector",
+      "to": [
+        "analyst",
+        "mail_outlook"
+      ]
+    }
+  ]
+}

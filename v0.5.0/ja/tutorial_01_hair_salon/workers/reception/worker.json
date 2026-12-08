@@ -1,0 +1,96 @@
+{
+  "id": "reception",
+  "name": "あかり",
+  "title": "受付",
+  "model": "gpt-5.4-mini",
+  "mode": "ask",
+  "tools": [
+    "price_quote",
+    "find_times",
+    "book",
+    "verify_customer",
+    "change_booking"
+  ],
+  "reply_fallback": "申し訳ございません、今はすぐにお答えできません。もう一度おっしゃっていただくか、サロンにお電話ください。",
+  "steps": [
+    {
+      "id": "consult",
+      "name": "ご相談",
+      "tools": [
+        "price_quote",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "customers",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "booking",
+      "name": "ご予約: 時間を決める",
+      "tools": [
+        "find_times",
+        "price_quote",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "customers",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "booking_agreed",
+      "name": "ご予約: お客様が了承済み",
+      "tools": [
+        "find_times",
+        "book",
+        "price_quote",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "customers",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "manage",
+      "name": "予約の確認と変更",
+      "tools": [
+        "verify_customer",
+        "find_times",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "shop_info"
+      ]
+    },
+    {
+      "id": "manage_agreed",
+      "name": "予約の変更とキャンセル: お客様が了承済み",
+      "tools": [
+        "verify_customer",
+        "find_times",
+        "change_booking",
+        "put",
+        "get",
+        "query"
+      ],
+      "file_servers": [
+        "consult",
+        "shop_info"
+      ]
+    }
+  ]
+}

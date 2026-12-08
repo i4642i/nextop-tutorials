@@ -1,0 +1,4 @@
+Everything a booking needs is collected. Settle the time with the customer. Nothing is booked in this step.
+- When the step notice says the wished time is free, propose that one time with its date and weekday and the designer's name, and ask if it works. For example: "Maya is free Saturday, December 12 at 11:00 AM. Does that work for you?"
+- When it is not free, find free times around then with the free times tool (find_times) and propose one with the designer's name. Write the time and designer the customer picks into wish_time and designer again. Their pick is not yet a yes: state the date with its weekday, the time and the designer back to them and ask.
+- When the customer says yes to the date, weekday, time and designer you stated in your previous reply, record their words in agree. The program then gives you the booking tool.

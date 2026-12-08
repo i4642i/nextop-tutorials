@@ -1,0 +1,326 @@
+{
+  "_note": "The consult checklists: what the reception collects for each purpose of a chat. The navigator (workers/reception/navigator.py) compares the recorded consult rows with this file and names the step and the notice; nothing here is in code. A purpose is recorded as a row with item purpose_<id> (words: what the customer asked, state: open or done). Each item has an id (the consult row's item), a label (the words of the notice), required, and optionally choices (the words must be one of these ids; many: several, comma separated; the notice shows each id in parentheses after its name, as it shows every item's id after its label: a designer's name or a service's label from salon.json, else texts choice_<id>, so the reception maps the customer's words to the id and the program only checks the id) or menu (the style: menu names of salon.json for the services recorded in the item named there, one per service, comma separated, recorded in the consult field named by field; recommend of salon.json when the customer wants a suggestion) or format (phone: a US phone number, read by nextop's phone field type; datetime: YYYY-MM-DD HH:MM; name: the name only, not a sentence such as I'm Emma). An item with when applies only when another item has that value. service_items: the per-service questions of salon.json (services.<id>.checklist) join the booking checklist for the services recorded in the item named there. need: why a required item is needed and what cannot go on without it; the step notice names it for the items still missing, so the reception can tell a customer who declines or postpones one. An agreement item (agree, change_agree, cancel_agree) is the customer's yes to the exact details the reception stated in its previous reply; the customer's request or a time they picked is not yet one. Its label and the notices that ask for it (agree_open, cancel_agree_open, slot_taken, slot_none_free, details_fresh, cancel_fresh) say so, and the model judges it. details: the items an agreement is a yes to. It counts only when recorded after them, and the step with the booking or change tool (booking_agreed, manage_agreed) opens only when none of them was recorded or changed in the current customer message (the customer must have seen them first): the navigator and the tools compare each row's updated time with the start of the message.",
+  "purposes": {
+    "info": {
+      "label": "salon info",
+      "step": "consult",
+      "goal": "Find the answer in the salon guide (shop_info) and give it",
+      "items": []
+    },
+    "booking": {
+      "label": "booking",
+      "step": "booking",
+      "goal": "Collect everything a booking needs, get the customer's agreement to one free time and book it",
+      "items": [
+        {
+          "id": "name",
+          "label": "name",
+          "required": true,
+          "format": "name",
+          "need": "The booking is made under the customer's name, and we check it when they arrive. Without it the consultation cannot go on to picking a time."
+        },
+        {
+          "id": "phone",
+          "label": "mobile number",
+          "required": true,
+          "format": "phone",
+          "need": "We text the confirmation to it, and it is how we check who the customer is later. Without it the consultation cannot go on to picking a time (booking by phone works too)."
+        },
+        {
+          "id": "service",
+          "label": "service",
+          "required": true,
+          "choices": [
+            "cut",
+            "perm",
+            "color",
+            "treatment"
+          ],
+          "many": true,
+          "need": "Each service takes a different time and price, so it is needed to find a free time. Without it the consultation cannot go on to picking a time."
+        },
+        {
+          "id": "style",
+          "label": "style",
+          "required": true,
+          "menu": "service",
+          "field": "style",
+          "need": "Within a service, the price and the time depend on the style, so it is needed to find a free time. Without it the consultation cannot go on to picking a time."
+        },
+        {
+          "id": "wish_time",
+          "label": "wished day and time",
+          "required": true,
+          "format": "datetime",
+          "need": "It is needed to check whether that time is free. Without it the consultation cannot go on to the booking."
+        },
+        {
+          "id": "designer",
+          "label": "designer",
+          "required": false,
+          "choices": [
+            "jordan",
+            "maya",
+            "alex",
+            "any"
+          ]
+        },
+        {
+          "id": "agree",
+          "label": "the customer's yes to the time you stated in your previous reply (date with weekday, time, designer)",
+          "required": true,
+          "agreement": true,
+          "details": [
+            "service",
+            "style",
+            "wish_time",
+            "designer"
+          ]
+        }
+      ],
+      "service_items": "service"
+    },
+    "my_booking": {
+      "label": "checking my booking",
+      "step": "manage",
+      "goal": "After the identity check, tell the customer their bookings exactly as the step notice lists them",
+      "items": [
+        {
+          "id": "name",
+          "label": "name",
+          "required": true,
+          "format": "name",
+          "need": "It is matched with the booking records to check that it is really the customer. Without it we cannot tell them about the booking (checking by phone works too)."
+        },
+        {
+          "id": "phone",
+          "label": "mobile number",
+          "required": true,
+          "format": "phone",
+          "need": "It is matched with the booking records to check that it is really the customer. Without it we cannot tell them about the booking (checking by phone works too)."
+        },
+        {
+          "id": "identity",
+          "label": "identity check (the program matches the recorded name and mobile number with the booking records)",
+          "required": true,
+          "computed": true
+        }
+      ]
+    },
+    "change": {
+      "label": "changing or canceling a booking",
+      "step": "manage",
+      "goal": "After the identity check, settle which booking to change or cancel, get the customer's confirmation and do it with the change tool (change_booking)",
+      "items": [
+        {
+          "id": "name",
+          "label": "name",
+          "required": true,
+          "format": "name",
+          "need": "It is matched with the booking records to check that it is really the customer. Without it we cannot change or cancel the booking (it works by phone too)."
+        },
+        {
+          "id": "phone",
+          "label": "mobile number",
+          "required": true,
+          "format": "phone",
+          "need": "It is matched with the booking records to check that it is really the customer. Without it we cannot change or cancel the booking (it works by phone too)."
+        },
+        {
+          "id": "identity",
+          "label": "identity check (the program matches the recorded name and mobile number with the booking records)",
+          "required": true,
+          "computed": true
+        },
+        {
+          "id": "change_booking",
+          "label": "the booking to change (the booking value of this customer's booking in the step notice)",
+          "required": true,
+          "format": "booking",
+          "need": "It tells which booking to change or cancel. Without it we cannot go on."
+        },
+        {
+          "id": "change_action",
+          "label": "change or cancel",
+          "required": true,
+          "choices": [
+            "change",
+            "cancel"
+          ],
+          "need": "What happens next depends on whether it is a change or a cancellation. Without it we cannot go on."
+        },
+        {
+          "id": "change_time",
+          "label": "new day and time",
+          "required": true,
+          "format": "datetime",
+          "when": {
+            "change_action": "change"
+          },
+          "need": "It is needed to check whether the new time is free. Without it we cannot change the booking."
+        },
+        {
+          "id": "change_designer",
+          "label": "new designer",
+          "required": false,
+          "choices": [
+            "jordan",
+            "maya",
+            "alex"
+          ],
+          "when": {
+            "change_action": "change"
+          }
+        },
+        {
+          "id": "change_agree",
+          "label": "the customer's yes to the new time you stated in your previous reply (date with weekday, time, designer)",
+          "required": true,
+          "agreement": true,
+          "when": {
+            "change_action": "change"
+          },
+          "details": [
+            "change_booking",
+            "change_action",
+            "change_time",
+            "change_designer"
+          ]
+        },
+        {
+          "id": "cancel_reason",
+          "label": "reason for canceling",
+          "required": false,
+          "when": {
+            "change_action": "cancel"
+          }
+        },
+        {
+          "id": "cancel_agree",
+          "label": "the customer's yes to canceling the booking you stated in your previous reply",
+          "required": true,
+          "agreement": true,
+          "when": {
+            "change_action": "cancel"
+          },
+          "details": [
+            "change_booking",
+            "change_action"
+          ]
+        }
+      ]
+    },
+    "other": {
+      "label": "something else",
+      "step": "consult",
+      "goal": "Write down what it is about and tell the customer that this chat cannot pass it on, so they can call the salon about it",
+      "items": [
+        {
+          "id": "other_what",
+          "label": "what it is about",
+          "required": true,
+          "need": "It records what the request is about. Without it we cannot go on."
+        },
+        {
+          "id": "phone",
+          "label": "mobile number",
+          "required": false,
+          "format": "phone"
+        }
+      ]
+    }
+  },
+  "texts": {
+    "_note": "The sentences of the step notice and of the checks (the navigator and the tools put them together; no sentence is written in code). {x} is filled by the program.",
+    "today": "Today: {day}",
+    "purposes": "The customer's requests: {list}",
+    "purpose_entry": "{label} (purpose_{id}, {state}: \"{words}\")",
+    "state_open": "in progress",
+    "state_done": "done",
+    "no_purpose": "No request is recorded yet. Greet the customer and ask how you can help. When the customer says what they want, record it as a purpose_<id> row (salon info info, booking booking, checking my booking my_booking, changing or canceling a booking change, something else other).",
+    "all_done": "No request is in progress. Ask whether there is anything else you can help with; if not, say goodbye. When the customer asks for something new, record it first as a purpose_<id> row (salon info info, booking booking, checking my booking my_booking, changing or canceling a booking change, something else other).",
+    "just_done": "In this question the program just handled {label} (purpose_{id}). This customer's bookings now: {lines}. Tell the customer the result just as it is.",
+    "done_before": "This customer's bookings (made or checked earlier in this chat): {lines}. When the customer asks about a booking, tell it only as listed here.",
+    "collect": "{label}: talk with the customer and collect what the {label} needs. Still missing: {items}. Record first what the customer already said in this chat; never write a stand-in such as \"not said\". Ask next: {next}",
+    "collect_done": "{label}: everything needed is recorded.",
+    "optional": "Only if the customer wants: {items}",
+    "recorded": "Recorded: {items}",
+    "redo": "Wrong form: {items}. If the customer's words already say it, write it again yourself in that form (a weekday or tomorrow from today, a name as its id); ask only if they do not",
+    "item": "{label} ({id})",
+    "item_choices": "{label} ({id}: one of {choices}{many}. Record the id, the word in parentheses; the name before it is what the customer may call it)",
+    "item_many": "; several comma separated",
+    "item_phone": "{label} ({id}: record it as a US number, e.g. (555) 010-7777)",
+    "item_name": "{label} ({id}: record only the name, without the words around it)",
+    "item_datetime": "{label} ({id}: record it as YYYY-MM-DD HH:MM)",
+    "item_style": "{label} ({id}: menu names in the {field} field, one per service, comma separated. {menus}. If the customer is not sure or wants a suggestion: {recommend})",
+    "item_style_later": "{label} ({id}: from the menu of the service, once the service is chosen)",
+    "menu_of": "{service} menu: {names}",
+    "item_value": "{label}={words}",
+    "info_open": "salon info \"{words}\": answer with what you find in the salon guide (shop_info), then record the state of purpose_info as done.",
+    "other_open": "something else \"{words}\": record what it is about (other_what), tell the customer that this chat cannot pass it on to the salon and that they can call the salon about it, then record the state of purpose_other as done.",
+    "next_purposes": "Next request: {list}",
+    "slot_free": "{when} {designer}: free.",
+    "slot_taken": "{when} {designer}: {why}. Find free times around then with the free times tool (find_times) and propose one with the designer's name. When the customer picks a time, record it in {time_id} and {who_id} again. Their pick is not yet an agreement: state the date with its weekday, the time and the designer back to them and ask; their yes to what you stated, in a later message, is the agreement.",
+    "slot_no_designer": "{when}: no designer is recorded. If the customer named a designer in this chat, record that one in {who_id}. Otherwise choose one of the designers free at that time ({free}), record it in {who_id} and propose it.",
+    "slot_none_free": "{when}: no designer is free at that time. Find a close free time with the free times tool (find_times) and propose one. When the customer picks a time, record it in {time_id} and {who_id} again. Their pick is not yet an agreement: state the date with its weekday, the time and the designer back to them and ask; their yes to what you stated, in a later message, is the agreement.",
+    "agree_open": "An agreement is the customer's yes to the exact details you stated in your previous reply: this date with its weekday, the time and the designer. The customer's request, or a time they named or picked, is not yet an agreement. If the message you are answering says yes to the details your previous reply stated, record the customer's words in {agree_id} now. If your previous reply did not state them, state them now and ask, and record nothing in {agree_id} yet.",
+    "details_fresh": "These were recorded or changed in this message, so the customer has not seen them yet: {items}. Nothing is booked or changed in this message. State the date with its weekday, the time and the designer back to the customer and ask if it works. When the customer says yes in their next message, record their words in {agree_id}.",
+    "book_now": "The customer agreed. Book it with the booking tool (book).",
+    "change_now": "Everything is recorded and the identity check passed. Do it with the change tool (change_booking).",
+    "verify_first": "The identity check has not passed yet. Get the customer's name and mobile number and record them (name, phone); the program then matches them with the booking records. Before the check, do not say whether there is a booking or not.",
+    "verify_failed": "The identity check did not pass: no booking matches the recorded name and mobile number. Do not say anything about bookings; ask the customer to check their name and number again. Do not say whether another customer has a booking either.",
+    "verified": "The identity check passed. This customer's bookings: {lines}",
+    "my_booking_now": "Tell the customer the bookings above exactly as they are, then record the state of purpose_my_booking as done.",
+    "why_choices": "must be one of {choices}{many}, written as the id (the word in parentheses)",
+    "choice_entry": "{name} ({id})",
+    "choice_any": "no preference",
+    "choice_change": "change the booking",
+    "choice_cancel": "cancel the booking",
+    "why_many": " (several comma separated)",
+    "why_phone": "is not a US phone number (e.g. (555) 010-7777)",
+    "why_name": "must be the name only (e.g. for \"I'm Emma Johnson\": Emma Johnson)",
+    "why_datetime": "must be in the form YYYY-MM-DD HH:MM (e.g. 2026-11-28 14:00)",
+    "why_booking": "is not the booking value of one of this customer's bookings (the start of a booking line in the step notice)",
+    "why_style_field": "write the menu names in the {field} field (words holds what the customer said)",
+    "why_style_service": "the service ({service}) is not recorded yet, so the style cannot be matched. Record the service the customer wants in {service} first",
+    "why_style_menu": "{names} is not on the menu of the chosen service. Write a name from the menu: {menus}",
+    "why_style_twice": "{service} has two styles ({names}). Write one per service",
+    "why_style_missing": "no style yet for {services}: {menus}",
+    "why_recommend": "The customer wants a style suggestion. Ask what look they want, pick two or three styles from the menu that fit what they say and suggest them. When the customer picks one, record that name in the {field} field again. {menus}",
+    "why_missing": "not recorded yet",
+    "why_not_verified": "the identity check did not pass",
+    "why_agree_stale": "the booking, the service, the time or the designer changed after the customer agreed, so that agreement no longer counts. When the customer says yes to the new details, record their new words in the agreement again (the same words written again do not count)",
+    "why_agree_fresh": "some of the details it is a yes to were recorded or changed in this customer message, so the customer has not seen them yet: state them back and ask; only their yes in a later message counts",
+    "agree_stale": "{item}: {why}",
+    "why_agree_taken": "the agreed time is not free",
+    "why_not_working": "{name} does not work on {weekday}",
+    "why_past": "that time has already passed",
+    "why_hours": "outside {name}'s hours ({open} to {close})",
+    "why_taken": "{name} has another booking at that time",
+    "why_no_designer": "no designer is chosen",
+    "why_none_free": "no designer is free at that time",
+    "why_not_active": "this booking is already {status}, so it cannot be changed",
+    "cancel_agree_open": "An agreement to cancel is the customer's yes to the exact booking you stated in your previous reply. Asking to cancel is not yet that agreement. If the message you are answering says yes to canceling the booking your previous reply stated, record the customer's words in cancel_agree now. If your previous reply did not state this booking (date with weekday, time, designer), state it now and ask once whether they really want to cancel it, and record nothing in cancel_agree yet: {line}",
+    "cancel_fresh": "These were recorded in this message, so the customer has not confirmed this booking yet: {items}. Nothing is canceled in this message. State the booking (date with weekday, time, designer) and ask once whether they really want to cancel it. When the customer says yes in their next message, record their words in cancel_agree: {line}",
+    "need": "If the customer will not give a missing item or wants to give it later, say why it is needed and that without it we cannot go on: {items}",
+    "need_item": "{label} ({id}): {need}",
+    "reply_foreign": "The reply has letters of another language ({words}). Write it again in English only.",
+    "book_refused": "not booked; {problems}",
+    "book_note": "the slot is held but not confirmed yet: {designer} checks it, and the customer gets a confirmation text message after {designer} approves; the consultation summary and the whole chat go to {designer} by mail",
+    "change_no_identity": "not changed; the identity check needs the customer's name and mobile number (items name and phone)",
+    "change_identity_failed": "not changed; the identity check failed: no booking has this name and phone",
+    "change_refused": "not changed; {problems}",
+    "change_cancelled_note": "the booking is cancelled and the slot is free; the designer was told",
+    "change_held_note": "the new time is held but not confirmed yet: {designer} checks it, and the customer gets a confirmation text message after the approval",
+    "times_today": "today",
+    "times_tomorrow": "tomorrow",
+    "times_none": "no free time",
+    "times_not_mine": "not searched: booking is only for moving a booking of the verified customer (its booking value in the step notice). For a new booking give styles (the chosen menu names) instead",
+    "times_one_style": "give one style per service",
+    "times_what": "give styles (a new booking) or booking (to move one)",
+    "times_from": "from must be YYYY-MM-DD",
+    "quote_what": "give styles (the chosen menu names) or services (to see their menu)",
+    "verify_first_record": "not checked: record the customer's name (the name only) and mobile number first (items name and phone)",
+    "verify_no_match": "no booking has this name and phone"
+  }
+}

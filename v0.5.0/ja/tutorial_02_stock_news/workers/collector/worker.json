@@ -1,0 +1,63 @@
+{
+  "id": "collector",
+  "name": "アオイ",
+  "title": "ニュース収集担当",
+  "model": "gpt-5.4-mini",
+  "tools": [
+    "news_search"
+  ],
+  "outputs": [
+    {
+      "name": "coverage",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "計画にあるすべての会社について、同じ順番で一つずつ書きます。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "company": {
+                  "type": "string",
+                  "description": "計画にある会社名をそのまま書きます。"
+                },
+                "articles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "auto": "fill",
+                  "description": "プログラムが書きます（fill.py）: タグがその会社名の、保存済みの記事のアドレスです。"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "thin",
+                    "none"
+                  ],
+                  "auto": "fill",
+                  "description": "プログラムが書きます（fill.py）: 保存済みの記事が2本以上なら ok、1本なら thin、なければ none です。"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "その会社のニュース（今回アップロードした記事と、入力にある保存済みのカード）が何についてのものか、または一本もない理由を一文で書きます。"
+                }
+              },
+              "required": [
+                "company",
+                "articles",
+                "status",
+                "note"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "reception",
+  "name": "하나",
+  "title": "예약 담당",
+  "model": "gpt-5.4-mini",
+  "mode": "ask",
+  "tools": [
+    "price_quote",
+    "find_times",
+    "book",
+    "verify_customer",
+    "change_booking"
+  ],
+  "reply_fallback": "죄송해요, 지금은 답을 바로 드리기 어려워요. 한 번만 다시 말씀해 주시거나 가게로 전화해 주세요.",
+  "steps": [
+    {
+      "id": "consult",
+      "name": "상담",
+      "tools": ["price_quote", "put", "get", "query"],
+      "file_servers": ["consult", "customers", "shop_info"]
+    },
+    {
+      "id": "booking",
+      "name": "예약: 시간 정하기",
+      "tools": ["find_times", "price_quote", "put", "get", "query"],
+      "file_servers": ["consult", "customers", "shop_info"]
+    },
+    {
+      "id": "booking_agreed",
+      "name": "예약: 손님이 좋다고 함",
+      "tools": ["find_times", "book", "price_quote", "put", "get", "query"],
+      "file_servers": ["consult", "customers", "shop_info"]
+    },
+    {
+      "id": "manage",
+      "name": "예약 확인과 변경",
+      "tools": ["verify_customer", "find_times", "put", "get", "query"],
+      "file_servers": ["consult", "shop_info"]
+    },
+    {
+      "id": "manage_agreed",
+      "name": "예약 변경과 취소: 손님이 좋다고 함",
+      "tools": ["verify_customer", "find_times", "change_booking", "put", "get", "query"],
+      "file_servers": ["consult", "shop_info"]
+    }
+  ]
+}

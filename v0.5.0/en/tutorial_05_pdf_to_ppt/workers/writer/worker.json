@@ -1,0 +1,94 @@
+{
+  "id": "writer",
+  "name": "Sage",
+  "title": "Slide writer",
+  "model": "gpt-5.4-mini",
+  "outputs": [
+    {
+      "name": "writing",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The slide's title, short, in English. On the cover (cover) it is a one-line subtitle that introduces the document."
+          },
+          "bullets": {
+            "type": "array",
+            "description": "The bullets. Their number follows slide.bullets (min, max). The cover, agenda, section and comparison slides have an empty list.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "description": "The address of the paragraph it rests on: one of slide.parts[].paragraphs. Choose it first."
+                },
+                "quote": {
+                  "type": "string",
+                  "description": "The one point of that paragraph's text (as get gave it) that the bullet rests on, in one sentence, as the statement itself (the speaker notes print it after \"the paragraph, in short:\"); only what the bullet needs; your own words are fine, the meaning must be the paragraph text's."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "One short English sentence shown on the slide; it says only what the quote says."
+                }
+              },
+              "required": [
+                "source",
+                "quote",
+                "text"
+              ]
+            }
+          },
+          "columns": {
+            "type": "array",
+            "description": "Only on a comparison slide (comparison): exactly two, the left and the right column. An empty list for every other layout.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "description": "The column's heading (the name of what it compares)."
+                },
+                "bullets": {
+                  "type": "array",
+                  "description": "The column's bullets.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "description": "The address of the paragraph it rests on: one of slide.parts[].paragraphs. Choose it first."
+                      },
+                      "quote": {
+                        "type": "string",
+                        "description": "The one point of that paragraph's text (as get gave it) that the bullet rests on, in one sentence, as the statement itself (the speaker notes print it after \"the paragraph, in short:\"); only what the bullet needs; your own words are fine, the meaning must be the paragraph text's."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One short English sentence shown on the slide; it says only what the quote says."
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "quote",
+                      "text"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "heading",
+                "bullets"
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "bullets",
+          "columns"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "news",
+  "description": "news articles about the four companies, one file per article (title, date, page URL, text), tagged with the company name",
+  "lifetime": "project",
+  "expire_after": "7d",
+  "access": {
+    "collector": {
+      "read": "all",
+      "write": true,
+      "model": [
+        "upload"
+      ]
+    },
+    "analyst": {
+      "read": "all"
+    },
+    "mail_outlook": {
+      "read": "all"
+    }
+  },
+  "shares": [
+    {
+      "from": "collector",
+      "to": [
+        "analyst",
+        "mail_outlook"
+      ]
+    }
+  ]
+}
