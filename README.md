@@ -14,6 +14,8 @@ English | [한국어](README.ko.md) | [日本語](README.ja.md)
 
 Start with [`v0.5.0/README.md`](v0.5.0/README.md) (keep [`v0.4.0/`](v0.4.0/) only if you run nextop 0.4.0). On Windows, run `setup.bat` in a tutorial folder: it installs that tutorial's libraries (with the pinned nextop) into `.venv` and creates `.env` from `.env.example`, where you put your own API key.
 
+Benchmarks: [`benchmarks/v0.6.0/`](benchmarks/v0.6.0/) has the code and raw results of our report on nextop 0.6.0 (AgentDojo, MAFBench), to run again with your own model. The report: https://nextop.nextopologix.com/benchmark.html
+
 ## License
 
 The tutorial files in this repository are under the [MIT License](LICENSE). The nextop platform they run on is a separate package with its own license (see [nextop on PyPI](https://pypi.org/project/nextop/)).

@@ -14,6 +14,8 @@
 
 [`v0.5.0/ja/README.md`](v0.5.0/ja/README.md) から始めてください（nextop 0.4.0 を使う場合は [`v0.4.0/`](v0.4.0/)）。Windows ではチュートリアルフォルダーの `setup.bat` を実行すると、そのチュートリアルに必要なライブラリ（固定された nextop を含む）を `.venv` に入れ、`.env.example` から `.env` を作ります。API キーは `.env` に自分で入れます。
 
+ベンチマーク：[`benchmarks/v0.6.0/`](benchmarks/v0.6.0/README.ja.md) に、nextop 0.6.0 のレポート（AgentDojo、MAFBench）のコードと元の結果があります。自分のモデルで実行し直せます。レポート：https://nextop.nextopologix.com/benchmark.html
+
 ## ライセンス
 
 このリポジトリのチュートリアルのファイルは [MIT ライセンス](LICENSE) です。チュートリアルが動く nextop プラットフォームは別のパッケージで、独自のライセンスに従います（[PyPI の nextop](https://pypi.org/project/nextop/)）。
